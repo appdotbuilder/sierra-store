@@ -1,41 +1,54 @@
+import { db } from '../db';
+import { citiesTable } from '../db/schema';
 import { type City, type CreateCityInput } from '../schema';
+import { eq } from 'drizzle-orm';
 
 // Get all cities in Sierra Leone
 export async function getCities(): Promise<City[]> {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is to fetch all available cities for location filtering.
-  return Promise.resolve([
-    {
-      id: 1,
-      name: 'Freetown',
-      created_at: new Date()
-    },
-    {
-      id: 2,
-      name: 'Bo',
-      created_at: new Date()
-    }
-  ] as City[]);
+  try {
+    const results = await db.select()
+      .from(citiesTable)
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch cities:', error);
+    throw error;
+  }
 }
 
 // Create a new city (admin only)
 export async function createCity(input: CreateCityInput): Promise<City> {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is to add a new city to the system.
-  return Promise.resolve({
-    id: 0, // Placeholder ID
-    name: input.name,
-    created_at: new Date()
-  } as City);
+  try {
+    const result = await db.insert(citiesTable)
+      .values({
+        name: input.name
+      })
+      .returning()
+      .execute();
+
+    return result[0];
+  } catch (error) {
+    console.error('City creation failed:', error);
+    throw error;
+  }
 }
 
 // Get city by ID
 export async function getCityById(cityId: number): Promise<City> {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is to fetch a specific city by its ID.
-  return Promise.resolve({
-    id: cityId,
-    name: 'Freetown',
-    created_at: new Date()
-  } as City);
+  try {
+    const results = await db.select()
+      .from(citiesTable)
+      .where(eq(citiesTable.id, cityId))
+      .execute();
+
+    if (results.length === 0) {
+      throw new Error('City not found');
+    }
+
+    return results[0];
+  } catch (error) {
+    console.error('Failed to fetch city by ID:', error);
+    throw error;
+  }
 }
